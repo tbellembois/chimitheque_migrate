@@ -148,6 +148,10 @@ fn sql_functions() {
         text("SELECT suffixed('entity', 4, 'B', 1)"),
         Some("B_4".into())
     );
+    assert_eq!(
+        text("SELECT suffixed('person', 8, 'user@x', 3)"),
+        Some("user+8@x".into())
+    );
     assert_eq!(text("SELECT clean_entity_name(5, ' ')"), Some("5".into()));
     assert_eq!(
         text("SELECT clean_store_location_name(7, NULL)"),

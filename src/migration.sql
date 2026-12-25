@@ -15,8 +15,8 @@
 -- NULL for an invalid label (`clean_label`, not copied: the rows referring to
 -- it lose it). A CAS number or a hazard statement merged gets the CMR codes of
 -- all its rows, a statement the label of its first row. The people and the
--- entities are never merged: they get their id as suffix (`suffixed`, an error
--- log).
+-- entities are never merged: they get their id as suffix, an email as plus
+-- address (`suffixed`, an error log).
 
 CREATE TEMP TABLE category_map AS
 WITH cleaned AS MATERIALIZED (
@@ -295,8 +295,8 @@ SELECT DISTINCT person FROM old_permission
 WHERE name = 'all' AND item = 'all' AND entity IS NULL;
 
 -- The emails are trimmed and lowercased, all valid (checked by `migrate`
--- first); the people of the same email get their id as suffix, but the one
--- with the lowest id.
+-- first); the people of the same email get their id as plus address
+-- (user+8@x), but the one with the lowest id.
 INSERT INTO person (person_id, person_email)
 WITH cleaned AS MATERIALIZED (
 	SELECT person_id AS id, clean_email(person_id, person_email) AS email

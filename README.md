@@ -17,7 +17,7 @@ Every change is logged, with the table and the id of the row:
 - an invalid optional value is dropped (NULL), as error: a number out of range (with its unit), a date before the entry date, invalid CMR codes, an invalid color;
 - an invalid label (a CAS or CE number, a hazard or precautionary statement, a name, a formula...) is not copied, as error: the rows that refer to it lose it;
 - rows identical once cleaned are merged into the one with the lowest id, as info, and the rows that refer to them follow: e.g. the tags `solvent` and ` solvent `, the empirical formulas `OC3H6` and `C3H6O`;
-- an entity name or an email of another row gets the id of its row as suffix (`B_4`), as error;
+- an entity name of another row gets the id of its row as suffix (`B_4`), an email of another row as plus address (`user+8@x`), as error;
 - an empty entity or store location name gets its id as name, a product whose name is not copied the name `UNNAMED <id>`, as error;
 - a biological product or a consumable without producer reference, or whose reference is not copied, gets the `unknown` reference of the `unknown` producer, as error;
 - an invalid email stops the migration before it starts: the invalid emails are listed, to fix in the previous version.

@@ -8,8 +8,8 @@
 //! - An invalid label is not copied (NULL), with an error log: the rows that
 //!   refer to it lose it.
 //! - The rows of the same cleaned label are merged, with an info log.
-//! - An entity name or an email of another row gets the id of its row as
-//!   suffix, with an error log.
+//! - An entity name of another row gets the id of its row as suffix (`B_4`),
+//!   an email of another row as plus address (`user+8@x`), with an error log.
 //! - An empty entity or store location name gets its id as placeholder, a
 //!   product whose name is not copied the name `UNNAMED <id>`, with an error
 //!   log.
@@ -75,14 +75,14 @@ pub fn register_clean_functions(db_connection: &Connection) -> rusqlite::Result<
     })?;
 
     // suffixed(kind, id, label, first_id): the label, with the id as suffix
-    // when another row (first_id) has it.
+    // when another row (first_id) has it: see `suffix`.
     db_connection.create_scalar_function("suffixed", 4, flags, |ctx| {
         let (kind, id, label, first_id): (String, i64, String, i64) =
             (ctx.get(0)?, ctx.get(1)?, ctx.get(2)?, ctx.get(3)?);
         Ok(if id == first_id {
             label
         } else {
-            let suffixed = format!("{label}_{id}");
+            let suffixed = suffix(&kind, &label, id);
             error!("{kind} {id} '{label}': the one of {kind} {first_id}: renamed '{suffixed}'");
             suffixed
         })
@@ -206,6 +206,16 @@ pub fn register_clean_functions(db_connection: &Connection) -> rusqlite::Result<
     })?;
 
     Ok(())
+}
+
+/// The label of the row `id`, of a `kind` of row, with the id as suffix: after
+/// `_` for an entity name, `B_4`, as plus address for an email, `user+8@x`,
+/// valid (the domain of an email can not have a `_`).
+fn suffix(kind: &str, label: &str, id: i64) -> String {
+    match (kind, label.rsplit_once('@')) {
+        ("person", Some((local_part, domain))) => format!("{local_part}+{id}@{domain}"),
+        _ => format!("{label}_{id}"),
+    }
 }
 
 /// A SQL value, for the logs.

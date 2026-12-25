@@ -464,7 +464,7 @@ fn migration_converts_the_previous_version() {
     );
     assert_eq!(
         rows("SELECT person_email FROM person WHERE person_id IN (3, 8, 9) ORDER BY person_id"),
-        ["user@x", "user@x_8", "spaced@x"]
+        ["user@x", "user+8@x", "spaced@x"]
     );
 
     // Empty required names: the id as placeholder, or "UNNAMED <id>" for a
