@@ -12,9 +12,6 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
-    container:
-      image: xd009642/tarpaulin:develop-nightly
-      options: --security-opt seccomp=unconfined
 
     steps:
       - uses: actions/checkout@v5
@@ -45,11 +42,3 @@ jobs:
 
       - name: run clippy
         run: cargo clippy --all-targets -- -D warnings
-
-      - name: run tarpaulin
-        run: cargo +nightly tarpaulin --rustflags="-C opt-level=0" --verbose --all-features --workspace --timeout 120 --out xml
-
-      - name: upload coverage to Codecov
-        uses: codecov/codecov-action@v5
-        with:
-          token: ${{ secrets.CODECOV_TOKEN }}
