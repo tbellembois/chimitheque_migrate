@@ -5,11 +5,11 @@
 //! [`clean`] for the values: see the policy there. The migrated data is then
 //! checked as the backend would: the values with the rules of
 //! `chimitheque_types` ([`check::check_values`]), the rules across rows
-//! (`chimitheque_db::test_utils::RULES`) and the foreign keys. The migration
+//! ([`rules::RULES`]) and the foreign keys. The migration
 //! runs in one transaction: on the first error, or if a check fails, nothing
 //! is written, and the new database file is removed.
 
-use chimitheque_db::{init::create_tables, test_utils::broken_rules};
+use chimitheque_db::init::create_tables;
 use log::info;
 use rusqlite::{Connection, OpenFlags};
 use std::{error::Error, fs, path::Path};
@@ -18,6 +18,8 @@ use std::{error::Error, fs, path::Path};
 pub mod check;
 /// The SQL functions that clean the values of the previous version.
 pub mod clean;
+/// The rules of the data across rows.
+pub mod rules;
 
 /// The conversion of the data of the previous version, attached as `Y`.
 const MIGRATION: &str = include_str!("migration.sql");
@@ -127,7 +129,7 @@ pub fn problems(db: &Connection) -> Result<Vec<String>, Box<dyn Error + Send + S
     let mut problems = check::check_values(db)?;
 
     problems.extend(
-        broken_rules(db)
+        rules::broken_rules(db)?
             .into_iter()
             .map(|rule| format!("broken rule: {rule}")),
     );

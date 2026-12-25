@@ -49,7 +49,7 @@ use std::str::FromStr;
 /// it is invalid, or if its values are not the ones the backend would save,
 /// e.g. a label not trimmed.
 ///
-/// The rules across rows are checked by `chimitheque_db::test_utils::RULES`.
+/// The rules across rows are checked by [`crate::rules::RULES`].
 pub fn check_values(
     db: &Connection,
 ) -> Result<Vec<String>, Box<dyn std::error::Error + Send + Sync>> {

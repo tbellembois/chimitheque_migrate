@@ -8,7 +8,7 @@ chimitheque_migrate storage.db new.db
 
 The previous version is opened read-only. The new database must not exist. Set `RUST_LOG` (default `info`) to choose the log level.
 
-The migration runs in one transaction, and checks the migrated data as the backend would: the values with the rules of `chimitheque_types`, the rules across rows (`chimitheque_db::test_utils::RULES`) and the foreign keys. If the migration fails, or a check fails, nothing is written: the problems are listed, and the new database is removed.
+The migration runs in one transaction, and checks the migrated data as the backend would: the values with the rules of `chimitheque_types`, the rules across rows (`RULES` in `src/rules.rs`) and the foreign keys. If the migration fails, or a check fails, nothing is written: the problems are listed, and the new database is removed.
 
 ## Invalid values
 
@@ -27,5 +27,6 @@ Every change is logged, with the table and the id of the row:
 - `src/migration.sql`: the conversion, set-based: the maps of the merged rows, the units, the permissions, the store locations tree, the storage history.
 - `src/clean.rs`: the SQL functions of the values called by `migration.sql`, wrapping `chimitheque_types`.
 - `src/check.rs`: the read-only check of the migrated values.
+- `src/rules.rs`: the rules of the data across rows, as queries, enforced by the `chimitheque_back` handlers.
 - `src/resources/shema-old.sql`: the schema and base data of the previous version, for the tests.
 - `src/resources/migration_check.sql`: counts the rows of each table, to compare both databases after a migration. The `permission` counts differ, because of the conversion.
